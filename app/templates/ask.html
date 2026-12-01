@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Ask the patch notes · {{ brand.name }}{% endblock %}
+{% block content %}
+<section class="member" aria-labelledby="ask-title">
+  <p class="eyebrow">Deadlock patch notes</p>
+  <h1 id="ask-title">Ask what changed</h1>
+  <p class="lede">Ask about a hero or item. Save Point searches {{ sources|length }} official patch notes, shows you the passages it found, and has a model answer from only those passages.</p>
+</section>
+<section class="panel" aria-labelledby="question-title">
+  <h2 id="question-title">Your question</h2>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form class="add-game" method="post" action="/ask">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label for="question">Question (up to {{ max_question }} characters)</label>
+    <div class="add-row">
+      <input id="question" name="question" required maxlength="{{ max_question }}" autocomplete="off"
+             value="{{ result.question if result else '' }}" placeholder="Did Celeste's Shining Wonder get weaker?">
+      <button class="button" type="submit">Ask</button>
+    </div>
+  </form>
+  <p class="fine-print">Search is keyword-based (SQLite FTS5) for now; meaning-based vector search is planned next. Limit: 20 questions per visitor per day.</p>
+</section>
+{% if result %}
+<section class="panel" aria-labelledby="answer-title">
+  <div class="panel-head">
+    <h2 id="answer-title">Answer</h2>
+    <p class="slots">{{ result.status }} · model: {{ result.model }}</p>
+  </div>
+  <p class="answer">{{ result.answer }}</p>
+</section>
+<section class="panel" aria-labelledby="found-title">
+  <h2 id="found-title">Passages search found ({{ result.passages|length }})</h2>
+  {% if result.passages %}
+  <ol class="passages">
+    {% for p in result.passages %}
+    <li>
+      <p><a class="text-link" href="/sources/{{ p.source_id }}#{{ p.chunk_id }}">{{ p.chunk_id }}</a> · {{ p.heading }} · {{ p.title }} ({{ p.published }}) · BM25 {{ p.score }}</p>
+      <pre class="passage">{{ p.text }}</pre>
+      <p class="hint"><a href="{{ p.url }}" rel="noopener" target="_blank">Original patch note on Steam</a></p>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">No passage matched, so the model wasn't asked.</p>
+  {% endif %}
+</section>
+{% endif %}
+<p class="fine-print"><a href="/sources">Imported sources and import record</a></p>
+{% endblock %}
