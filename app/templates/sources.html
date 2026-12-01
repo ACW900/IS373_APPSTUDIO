@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sources · {{ brand.name }}{% endblock %}
+{% block content %}
+<section class="member" aria-labelledby="sources-title">
+  <p class="eyebrow">What the answers come from</p>
+  <h1 id="sources-title">Imported sources</h1>
+  <p class="lede">{{ permission }}</p>
+</section>
+<section class="panel" aria-labelledby="list-title">
+  <h2 id="list-title">Sources ({{ sources|length }})</h2>
+  {% if sources %}
+  <ul class="game-list">
+    {% for s in sources %}
+    <li><span><a class="text-link" href="/sources/{{ s.id }}">{{ s.id }}</a> · {{ s.title }} · {{ s.published }} · {{ s.chunks }} chunks · version {{ s.version }}</span>
+      <a href="{{ s.url }}" rel="noopener" target="_blank">Steam</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nothing imported yet.</p>
+  {% endif %}
+  <p class="fine-print">Chunking: {{ method }} (one chunk per hero or item per patch).</p>
+</section>
+<section class="panel" aria-labelledby="log-title">
+  <h2 id="log-title">Import record</h2>
+  {% if log %}
+  <ul class="game-list">
+    {% for entry in log %}
+    <li><span>{{ entry.source_id }} · {{ entry.action }} · {{ entry.chunk_count }} chunks · version {{ entry.version or "none" }}</span><span class="hint">{{ entry.when }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="fine-print">"unchanged" means a repeat import found the same content and stored nothing new.</p>
+  {% else %}
+  <p class="muted">No imports recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

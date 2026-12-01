@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Question log · {{ brand.name }}{% endblock %}
+{% block content %}
+<section class="member" aria-labelledby="log-title">
+  <p class="eyebrow">Admin</p>
+  <h1 id="log-title">Recent questions</h1>
+  <p class="lede">What was asked, which chunks search returned, and what the model said.</p>
+</section>
+<section class="panel">
+  {% if questions %}
+  <ol class="passages">
+    {% for q in questions %}
+    <li>
+      <p><strong>{{ q.question }}</strong></p>
+      <p class="hint">chunks: {{ q.chunk_ids or "none" }} · {{ q.status }} · {{ q.model }} · {{ q.when }}</p>
+      <pre class="passage">{{ q.answer }}</pre>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">No questions yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

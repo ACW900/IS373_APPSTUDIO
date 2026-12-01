@@ -19,11 +19,12 @@
     <a class="wordmark" href="/" aria-label="{{ brand.name }} home"><img src="/static/logo.svg" alt="" width="36" height="36">{{ brand.name }}</a>
     <nav aria-label="Main navigation">
       <a href="/#idea">Why Save Point</a>
+      <a href="/ask">Ask the patch notes</a>
       {% if features.accounts %}
         <a href="/dashboard">Member space</a>
         {% if not current_user %}<a href="/login">Log in</a>{% endif %}
       {% else %}<a href="/#next">What comes next</a>{% endif %}
-      {% if features.roles and current_user and current_user.role == "admin" %}<a href="/admin">Admin</a>{% endif %}
+      {% if features.roles and current_user and current_user.role == "admin" %}<a href="/admin">Admin</a> <a href="/admin/rag">Question log</a>{% endif %}
     </nav>
   </header>
   <main id="main" class="wrap" tabindex="-1">{% block content %}{% endblock %}</main>

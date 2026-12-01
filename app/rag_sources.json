@@ -1,0 +1,12 @@
+{
+  "app_id": 1422450,
+  "feed": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1422450&count=100&maxlength=0&feeds=steam_community_announcements",
+  "permission": "Official Valve patch notes, publicly posted on Steam. Used for a class demo only: short passages are shown with a link back to the original. Permission to reuse was raised with the instructor at Review 1 (pending).",
+  "sources": [
+    {"id": "S01", "gid": "1840944183775204", "title": "Deadlock - Minor Update - 08-12-2026", "published": "2026-08-12"},
+    {"id": "S02", "gid": "1841579228672283", "title": "Deadlock - Minor Update - 08-22-2026", "published": "2026-08-22"},
+    {"id": "S03", "gid": "1845383656394833", "title": "Deadlock - Minor Update - 10-05-2026", "published": "2026-10-05"},
+    {"id": "S04", "gid": "1846651706676198", "title": "Deadlock - Minor Update - 10-14-2026", "published": "2026-10-14"},
+    {"id": "S05", "gid": "1848664643339845", "title": "Deadlock - Minor Update - 11-04-2026", "published": "2026-11-04"}
+  ]
+}

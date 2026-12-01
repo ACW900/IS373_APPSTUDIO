@@ -1,0 +1,37 @@
+# Save Point on the IS373 droplet, behind the Caddy that the IS-373-TEST-CICD repo runs.
+# Caddy reaches this container by name on the shared "web" network; no port is
+# published to the internet. Secrets come from deploy/.env (never committed).
+name: savepoint
+
+services:
+  savepoint:
+    build: ..
+    container_name: savepoint
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_MODE: production
+      APP_ORIGIN: https://savepoint.acw33firstliveproj.online
+      APP_DATABASE: /data/savepoint.sqlite3
+    volumes:
+      - savepoint_data:/data
+    networks:
+      - web
+    mem_limit: 512m
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/health', headers={'Host': 'savepoint.acw33firstliveproj.online'}), timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  savepoint_data:
+
+networks:
+  web:
+    external: true
