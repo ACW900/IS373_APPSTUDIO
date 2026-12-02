@@ -6,7 +6,7 @@ import re
 import httpx
 import pytest
 
-from app import rag
+from app import database, rag
 from app.main import create_app
 from fastapi.testclient import TestClient
 
@@ -169,6 +169,30 @@ def test_daily_limit_per_visitor(seeded):
 def test_question_log_is_admin_only(seeded):
     with TestClient(create_app(seeded), base_url=seeded.origin) as client:
         assert client.get("/admin/rag", follow_redirects=False).status_code == 303
+
+
+def test_question_log_member_403_admin_200(seeded):
+    """RAG-004: a member is refused (403) and sees no questions; an admin sees the log."""
+    rag.answer(seeded, "Zephyr Gale Step", lambda q, p: "stand-in")
+    body = {"username": "log_reader", "password": "a disposable test password"}
+    with TestClient(create_app(seeded), base_url=seeded.origin) as client:
+        assert (
+            client.post("/api/signup", json=body, headers=csrf(client)).status_code
+            == 201
+        )
+        assert (
+            client.post("/api/login", json=body, headers=csrf(client)).status_code
+            == 200
+        )
+        member = client.get("/admin/rag", follow_redirects=False)
+        assert member.status_code == 403
+        assert "Zephyr Gale Step" not in member.text
+        assert database.set_role(seeded, "log_reader", "admin")
+        admin = client.get("/admin/rag", follow_redirects=False)
+        assert admin.status_code == 200
+        assert "Zephyr Gale Step" in admin.text
+        database.set_role(seeded, "log_reader", "member")
+        assert client.get("/admin/rag", follow_redirects=False).status_code == 403
 
 
 def test_import_from_steam_reads_the_feed(settings, monkeypatch):
