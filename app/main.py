@@ -11,7 +11,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import branding, database, rag, security
+from app import branding, database, rag, security, vectors
+from app.answer_format import render_answer
 from app.features import accounts, games, roles
 from app.features import rag as rag_pages
 from app.settings import Settings
@@ -35,6 +36,7 @@ def create_app(settings=None):
     application.state.current_user = security.authenticate
     application.state.brand = branding.load_brand
     application.state.templates = Jinja2Templates(directory=APP_ROOT / "templates")
+    application.state.templates.env.filters["answer_html"] = render_answer
     application.state.live_reload = (
         settings.mode == "development" and os.getenv("STUDIO_LIVE_RELOAD", "1") == "1"
     )
@@ -44,6 +46,7 @@ def create_app(settings=None):
     application.include_router(rag_pages.router)
     # Tests swap this for a recorded stand-in; production calls the real model.
     application.state.rag_model = rag.call_model
+    application.state.rag_embed = vectors.gemini_embed
     application.state.feature_flags = lambda: {
         "accounts": any(route.path == "/api/me" for route in accounts.router.routes),
         "roles": any(route.path == "/api/admin" for route in roles.router.routes),

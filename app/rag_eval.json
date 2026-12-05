@@ -1,0 +1,10 @@
+{
+  "note": "Review 3 evaluation set (Dec 2, 2026). Expected chunks were written down before running. Q5 has no answer in the sources.",
+  "questions": [
+    {"id": "Q1", "type": "exact term", "question": "What changed for Sinclair in the 10-05 patch?", "expected": ["S03-C03"]},
+    {"id": "Q2", "type": "paraphrase", "question": "Did Celeste's Shining Wonder get weaker?", "expected": ["S02-C03", "S05-C04"]},
+    {"id": "Q3", "type": "across patches", "question": "How has Baba's Brew changed across patches?", "expected": ["S04-C02", "S05-C03"]},
+    {"id": "Q4", "type": "time filter", "question": "What changed for Deadman Danny since early October?", "expected": ["S04-C04", "S05-C05"]},
+    {"id": "Q5", "type": "unanswerable", "question": "When is the next Deadlock patch coming out?", "expected": []}
+  ]
+}
