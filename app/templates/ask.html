@@ -17,16 +17,20 @@
              value="{{ result.question if result else '' }}" placeholder="Did Celeste's Shining Wonder get weaker?">
       <button class="button" type="submit">Ask</button>
     </div>
+    <label for="method">Search method</label>
+    <select id="method" name="method">
+      {% for m in methods %}<option value="{{ m }}"{% if m == method %} selected{% endif %}>{{ {"keyword": "Keyword (BM25)", "vector": "Meaning (vectors)", "hybrid": "Both (hybrid)"}[m] }}</option>{% endfor %}
+    </select>
   </form>
-  <p class="fine-print">Search is keyword-based (SQLite FTS5) for now; meaning-based vector search is planned next. Limit: 20 questions per visitor per day.</p>
+  <p class="fine-print">Keyword search matches the words in your question (SQLite FTS5, BM25). Meaning search compares Gemini embeddings, so it can find passages worded differently. Both merges the two rankings. Limit: 20 questions per visitor per day.</p>
 </section>
 {% if result %}
 <section class="panel" aria-labelledby="answer-title">
   <div class="panel-head">
     <h2 id="answer-title">Answer</h2>
-    <p class="slots">{{ result.status }} · model: {{ result.model }}</p>
+    <p class="slots">{{ result.status }} · search: {{ result.method }} · model: {{ result.model }}</p>
   </div>
-  <p class="answer">{{ result.answer }}</p>
+  <div class="answer rendered">{{ result.answer|answer_html }}</div>
 </section>
 <section class="panel" aria-labelledby="found-title">
   <h2 id="found-title">Passages search found ({{ result.passages|length }})</h2>
@@ -34,7 +38,7 @@
   <ol class="passages">
     {% for p in result.passages %}
     <li>
-      <p><a class="text-link" href="/sources/{{ p.source_id }}#{{ p.chunk_id }}">{{ p.chunk_id }}</a> · {{ p.heading }} · {{ p.title }} ({{ p.published }}) · BM25 {{ p.score }}</p>
+      <p><a class="text-link" href="/sources/{{ p.source_id }}#{{ p.chunk_id }}">{{ p.chunk_id }}</a> · {{ p.heading }} · {{ p.title }} ({{ p.published }}) · {{ p.method }} score {{ p.score }}</p>
       <pre class="passage">{{ p.text }}</pre>
       <p class="hint"><a href="{{ p.url }}" rel="noopener" target="_blank">Original patch note on Steam</a></p>
     </li>

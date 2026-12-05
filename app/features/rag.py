@@ -23,6 +23,7 @@ class Question(BaseModel):
     """JSON body for /api/rag/ask."""
 
     question: str = Field(min_length=1, max_length=rag.MAX_QUESTION)
+    method: str = Field(default=rag.DEFAULT_METHOD, pattern="^(keyword|vector|hybrid)$")
 
 
 def _visitor(request: Request) -> str:
@@ -30,7 +31,7 @@ def _visitor(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def _ask(request: Request, question: str) -> dict:
+def _ask(request: Request, question: str, method: str = rag.DEFAULT_METHOD) -> dict:
     """Validate, apply the daily limit, then retrieve and answer."""
     question = " ".join(question.split())
     if not question or len(question) > rag.MAX_QUESTION:
@@ -38,10 +39,24 @@ def _ask(request: Request, question: str) -> dict:
     settings = request.app.state.settings
     if not rag.consume_quota(settings, _visitor(request)):
         raise HTTPException(429, "Daily question limit reached. Try again tomorrow.")
-    return rag.answer(settings, question, request.app.state.rag_model)
+    if method not in rag.METHODS:
+        raise HTTPException(422, "Choose keyword, vector or hybrid search.")
+    return rag.answer(
+        settings,
+        question,
+        request.app.state.rag_model,
+        method,
+        request.app.state.rag_embed,
+    )
 
 
-def ask_page(request: Request, result=None, error: str = "", status_code: int = 200):
+def ask_page(
+    request: Request,
+    result=None,
+    error: str = "",
+    status_code: int = 200,
+    method: str = rag.DEFAULT_METHOD,
+):
     """The question form, plus the answer and passages when there is a result."""
     settings = request.app.state.settings
     return render(
@@ -52,6 +67,8 @@ def ask_page(request: Request, result=None, error: str = "", status_code: int = 
             "error": error,
             "sources": rag.list_sources(settings),
             "max_question": rag.MAX_QUESTION,
+            "methods": rag.METHODS,
+            "method": method,
         },
         status_code,
     )
@@ -68,21 +85,24 @@ def ask_submit(
     request: Request,
     question: Annotated[str, Form()] = "",
     csrf_token: Annotated[str, Form()] = "",
+    method: Annotated[str, Form()] = rag.DEFAULT_METHOD,
 ):
     """Form submit: CSRF-checked, then answered on the same page."""
     try:
         security.require_csrf(request, csrf_token)
-        result = _ask(request, question)
+        result = _ask(request, question, method)
     except HTTPException as error:
-        return ask_page(request, error=error.detail, status_code=error.status_code)
-    return ask_page(request, result=result)
+        return ask_page(
+            request, error=error.detail, status_code=error.status_code, method=method
+        )
+    return ask_page(request, result=result, method=method)
 
 
 @router.post("/api/rag/ask")
 def api_ask(payload: Question, request: Request, x_csrf_token: CsrfHeader = None):
     """JSON version of the question flow."""
     security.require_csrf(request, x_csrf_token)
-    return _ask(request, payload.question)
+    return _ask(request, payload.question, payload.method)
 
 
 @router.get("/sources", include_in_schema=False)
