@@ -31,9 +31,11 @@ DEFAULT_EMBED_MODEL = "gemini-embedding-001"
 EMBED_DIM = 768
 BATCH = 25  # texts per request
 PER_MINUTE = 90  # the free tier counts every text; its limit is 100 a minute
-# A question whose best chunk scores below this is treated as "no evidence".
-# Provisional until it is tuned on the real chunks (see the RAG-006 evaluation).
-MIN_SIMILARITY = float(os.environ.get("RAG_MIN_SIMILARITY", "0.60"))
+# A vector match scoring below this is not treated as evidence.
+# Tuned Dec 5, 2026 on Q1-Q5 (app/rag_eval.json): Q5 (unanswerable) tops out at
+# 0.650 and Q4's Oct 14 chunk scores 0.654, so no cutoff gets vector-only search to
+# 5/5. Hybrid gets 5/5 for any cutoff from 0.655 to 0.67; 0.66 is the middle.
+MIN_SIMILARITY = float(os.environ.get("RAG_MIN_SIMILARITY", "0.66"))
 RRF_K = 60
 
 SCHEMA = """
